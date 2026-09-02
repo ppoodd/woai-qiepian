@@ -288,7 +288,10 @@ function App() {
   }
 
   const startExport = async () => {
-    if (!document || selected.size === 0) return
+    // Full-canvas export does not depend on slice selection. Keep the guard
+    // aligned with the footer's `canExport` state so an enabled button never
+    // becomes a silent no-op when the slice list is empty.
+    if (!document || (settings.export_mode === 'slices' && selected.size === 0)) return
     setMode('exporting')
     setResult(null)
     const response = await bridge.startExport({
