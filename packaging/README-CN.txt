@@ -1,4 +1,4 @@
-WENL 长卷｜PSD / PSB 高保真切片导出工具 0.3.2
+WENL 长卷｜PSD / PSB 高保真切片导出工具 0.3.3
 ================================================
 
 启动
@@ -6,7 +6,7 @@ WENL 长卷｜PSD / PSB 高保真切片导出工具 0.3.2
 
 双击 WENL-Changjuan.exe。
 
-0.3.2 使用 WebView2 渲染网页式桌面界面，并支持切片导出和完整长图导出。
+0.3.3 使用 WebView2 渲染网页式桌面界面，并支持切片导出和完整长图导出。
 Windows 10 / 11 通常已
 包含 WebView2 Runtime；若启动时提示缺失，请安装 Microsoft Edge
 WebView2 Runtime 后重试。

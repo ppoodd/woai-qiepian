@@ -1,6 +1,6 @@
 # WENL 长卷项目维护说明
 
-本文是面向维护者和贡献者的项目运行说明。当前正式版本为 `v0.3.2`，
+本文是面向维护者和贡献者的项目运行说明。当前正式版本为 `v0.3.3`，
 公开下载和版本变化请以 README 与 GitHub Release 为准。
 
 ## 当前结论
@@ -18,11 +18,11 @@ WENL 长卷是 Windows PSD / PSB 高保真切片导出工具，支持：
 
 ## 当前版本和发布物
 
-- 稳定版本：`v0.3.2`
+- 稳定版本：`v0.3.3`
 - 平台：Windows x64
 - 发行形式：onedir 便携 ZIP
 - 程序入口：`WENL-Changjuan.exe`
-- 发布页：[WENL 长卷 v0.3.2](https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter/releases/tag/v0.3.2)
+- 发布页：[WENL 长卷 v0.3.3](https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter/releases/tag/v0.3.3)
 
 解压后必须保持 EXE 与 `_internal` 文件夹的相对位置。程序不依赖开发服务器，
 正式便携版运行时不需要互联网连接。
