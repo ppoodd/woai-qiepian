@@ -14,6 +14,7 @@ const defaults: AppSettings = {
   open_output_folder: true,
   naming_rule: 'sequence_dimensions',
   photoshop_fallback: 'disabled',
+  max_slice_kb: 0,
 }
 
 const demoSlices = [

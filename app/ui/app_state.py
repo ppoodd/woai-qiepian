@@ -236,7 +236,21 @@ def build_export_options(
         naming_rule=settings.naming_rule,
         target_width=_effective_target_width(settings),
         allow_upscale=settings.allow_upscale,
+        max_slice_bytes=_effective_max_slice_bytes(settings),
     )
+
+
+def _effective_max_slice_bytes(settings: AppSettings) -> int | None:
+    limit_kb = settings.max_slice_kb
+    if (
+        isinstance(limit_kb, bool)
+        or not isinstance(limit_kb, int)
+        or limit_kb < 0
+    ):
+        raise FormValidationError(
+            "Slice size limit must be 0 (off) or a positive integer KB."
+        )
+    return limit_kb * 1024 if limit_kb > 0 else None
 
 
 def _effective_target_width(settings: AppSettings) -> int | None:

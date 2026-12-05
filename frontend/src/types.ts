@@ -20,8 +20,9 @@ export interface AppSettings {
   color_policy: 'auto' | 'preserve' | 'srgb'
   create_zip: boolean
   open_output_folder: boolean
-  naming_rule: 'sequence_dimensions' | 'slice_name' | 'slice_name_with_index'
+  naming_rule: 'sequence_only' | 'sequence_dimensions' | 'slice_name' | 'slice_name_with_index'
   photoshop_fallback: 'disabled' | 'if_needed' | 'always'
+  max_slice_kb: number
 }
 
 export interface SliceInfo {

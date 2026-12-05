@@ -10,6 +10,7 @@ ExportMode = Literal["slices", "full_canvas"]
 OutputFormat = Literal["png", "jpeg"]
 ColorPolicy = Literal["auto", "preserve", "srgb"]
 NamingRule = Literal[
+    "sequence_only",
     "sequence_dimensions",
     "slice_name",
     "slice_name_with_index",
@@ -34,6 +35,7 @@ class AppSettings:
     open_output_folder: bool = True
     naming_rule: NamingRule = "sequence_dimensions"
     photoshop_fallback: PhotoshopFallbackMode = "disabled"
+    max_slice_kb: int = 0
 
     def __post_init__(self) -> None:
         if self.output_directory is not None and not isinstance(
@@ -84,13 +86,14 @@ class AppSettings:
         if not isinstance(self.open_output_folder, bool):
             raise TypeError("Open output folder must be a boolean.")
         if self.naming_rule not in {
+            "sequence_only",
             "sequence_dimensions",
             "slice_name",
             "slice_name_with_index",
         }:
             raise ValueError(
-                "Naming rule must be sequence_dimensions, slice_name, "
-                "or slice_name_with_index."
+                "Naming rule must be sequence_only, sequence_dimensions, "
+                "slice_name, or slice_name_with_index."
             )
         if self.photoshop_fallback not in {
             "disabled",
@@ -99,4 +102,12 @@ class AppSettings:
         }:
             raise ValueError(
                 "Photoshop fallback must be disabled, if_needed, or always."
+            )
+        if (
+            isinstance(self.max_slice_kb, bool)
+            or not isinstance(self.max_slice_kb, int)
+            or self.max_slice_kb < 0
+        ):
+            raise ValueError(
+                "Slice size limit must be 0 (off) or a positive integer KB."
             )

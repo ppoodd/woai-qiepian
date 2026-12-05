@@ -9,8 +9,10 @@ from .composite_reader import (
 from .image_encoder import (
     ImageEncodingError,
     ImageEncodingPlan,
+    ImageSizeLimitError,
     build_image_encoding_plan,
     prepare_image_for_encoding,
+    save_image_with_size_limit,
     save_options_for_plan,
 )
 from .photoshop_bridge import (
@@ -45,6 +47,7 @@ __all__ = [
     "CompositeReaderError",
     "ImageEncodingError",
     "ImageEncodingPlan",
+    "ImageSizeLimitError",
     "PhotoshopAutomation",
     "PhotoshopBridgeError",
     "PhotoshopCompositeOptions",
@@ -64,6 +67,7 @@ __all__ = [
     "prepare_image_for_encoding",
     "resize_full_composite",
     "resize_mapped_slice",
+    "save_image_with_size_limit",
     "save_options_for_plan",
     "SourceIntegrityError",
     "Win32PhotoshopAutomation",

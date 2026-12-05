@@ -29,6 +29,7 @@ ExportMode = Literal["slices", "full_canvas"]
 PhotoshopFallbackMode = Literal["disabled", "if_needed", "always"]
 NamingRule = Literal[
     "legacy_sequence_dimensions",
+    "sequence_only",
     "sequence_dimensions",
     "slice_name",
     "slice_name_with_index",
@@ -58,7 +59,8 @@ class ExportOptions:
     allow_upscale: bool = True
     max_full_resize_bytes: int = 512 * 1024 * 1024
     resize_edge_padding: int = 8
-    write_validation_reports: bool = True
+    write_validation_reports: bool = False
+    max_slice_bytes: int | None = None
 
     def __post_init__(self) -> None:
         normalized_export_mode = self.export_mode.lower()
@@ -96,13 +98,14 @@ class ExportOptions:
         normalized_naming = self.naming_rule.lower()
         if normalized_naming not in {
             "legacy_sequence_dimensions",
+            "sequence_only",
             "sequence_dimensions",
             "slice_name",
             "slice_name_with_index",
         }:
             raise ValueError(
                 "Naming rule must be legacy_sequence_dimensions, "
-                "sequence_dimensions, slice_name, or "
+                "sequence_only, sequence_dimensions, slice_name, or "
                 "slice_name_with_index."
             )
         object.__setattr__(self, "naming_rule", normalized_naming)
@@ -129,6 +132,14 @@ class ExportOptions:
             raise ValueError("Full-resize memory limit must be positive.")
         if self.resize_edge_padding < 0:
             raise ValueError("Resize edge padding cannot be negative.")
+        if self.max_slice_bytes is not None and (
+            isinstance(self.max_slice_bytes, bool)
+            or not isinstance(self.max_slice_bytes, int)
+            or self.max_slice_bytes <= 0
+        ):
+            raise ValueError(
+                "Slice size limit must be a positive number of bytes or None."
+            )
 
 
 @dataclass(frozen=True, slots=True)

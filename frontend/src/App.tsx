@@ -3,7 +3,6 @@ import {
   Check,
   ChevronDown,
   CircleAlert,
-  FileText,
   FolderOpen,
   Image as ImageIcon,
   Info,
@@ -38,7 +37,7 @@ const phaseText: Record<string, string> = {
   starting: '正在创建安全输出目录',
   exporting: '正在写入导出文件',
   written: '导出文件已写入并验证',
-  validating: '正在生成验证报告',
+  validating: '正在校验导出结果',
   archiving: '正在创建 ZIP 压缩包',
 }
 
@@ -64,6 +63,7 @@ const initialSettings: AppSettings = {
   open_output_folder: true,
   naming_rule: 'sequence_dimensions',
   photoshop_fallback: 'disabled',
+  max_slice_kb: 0,
 }
 
 function messageFrom<T>(response: ApiResponse<T>): string | null {
@@ -327,7 +327,7 @@ function App() {
 
   const status = useMemo(() => {
     if (progress) return phaseText[progress.phase] ?? progress.phase
-    if (mode === 'loading_document') return '正在展开长卷'
+    if (mode === 'loading_document') return '正在展开文档'
     if (mode === 'cancelling') return '正在安全取消'
     if (result?.success) {
       return result.export_mode === 'full_canvas'
@@ -337,10 +337,10 @@ function App() {
     if (mode === 'export_cancelled') return '任务已取消'
     if (document) {
       return settings.export_mode === 'full_canvas'
-        ? '长卷已展开 · 完整长图待导出'
-        : `长卷已展开 · ${selectedCount} / ${document.slice_count} 张切片待导出`
+        ? '文档已展开 · 完整长图待导出'
+        : `文档已展开 · ${selectedCount} / ${document.slice_count} 张切片待导出`
     }
-    return '等待展开长卷'
+    return '等待展开文档'
   }, [document, mode, progress, result, selectedCount, settings.export_mode])
 
   return (
@@ -461,7 +461,7 @@ function FileDropHeader({
       }}
     >
       <div className="brand-lockup">
-        <img className="brand-logo" src={logoWhite} alt="WENL / 长卷" />
+        <img className="brand-logo" src={logoWhite} alt="切片工坊" />
         <span className="brand-divider" />
         <div className="brand-product">
           <strong>高保真切片导出</strong>
@@ -475,7 +475,7 @@ function FileDropHeader({
       </div>
       <div className="file-actions">
         <div className="file-action-buttons">
-          <button className="button button-about" aria-label="关于 WENL 长卷" title="关于 WENL / 长卷" onClick={onAbout}>
+          <button className="button button-about" aria-label="关于切片工坊" title="关于切片工坊" onClick={onAbout}>
             <Info size={15} />关于
           </button>
           <button className="button button-primary" disabled={busy} onClick={onChoose}>
@@ -518,7 +518,7 @@ function DocumentPanel({
       {!document ? (
         <div className="empty-state">
           {loading ? <LoaderCircle className="spin" size={34} /> : <ImageIcon size={34} />}
-          <h3>{loading ? '正在展开长卷' : '将 PSD 或 PSB 拖入这里'}</h3>
+          <h3>{loading ? '正在展开文档' : '将 PSD 或 PSB 拖入这里'}</h3>
           <p>{loading ? '正在读取文档、预览和切片信息；超大 PSB 可能需要稍候。' : `${BRAND.functionalSlogan} ${BRAND.localOnly}`}</p>
         </div>
       ) : (
@@ -691,7 +691,22 @@ function SettingsPanel({
           <div><label htmlFor="background">背景</label><div className="color-field"><span style={{ background: settings.jpeg_background }} /><input id="background" value={settings.jpeg_background} disabled={!jpeg} onChange={(event) => update('jpeg_background', event.target.value.toUpperCase())} /></div></div>
         </div>
         <SelectField label="色彩策略" value={settings.color_policy} onChange={(value) => update('color_policy', value as AppSettings['color_policy'])} options={[['auto', '自动'], ['preserve', '保留文档色彩'], ['srgb', '转换为 sRGB']]} />
-        <SelectField label="文件命名" value={settings.naming_rule} onChange={(value) => update('naming_rule', value as AppSettings['naming_rule'])} options={[['sequence_dimensions', '序号 + 尺寸'], ['slice_name', '切片名 + 尺寸'], ['slice_name_with_index', '序号 + 切片名 + 尺寸']]} />
+        <SelectField label="文件命名" value={settings.naming_rule} onChange={(value) => update('naming_rule', value as AppSettings['naming_rule'])} options={[['sequence_only', '序号'], ['sequence_dimensions', '序号 + 尺寸'], ['slice_name', '切片名 + 尺寸'], ['slice_name_with_index', '序号 + 切片名 + 尺寸']]} />
+        <div className="inline-field">
+          <label htmlFor="max-slice-kb">单张大小上限</label>
+          <div className={`input-with-unit ${settings.export_mode === 'slices' ? 'is-enabled' : 'is-source-width'}`}>
+            <input
+              id="max-slice-kb"
+              type="number"
+              min={0}
+              value={settings.max_slice_kb}
+              disabled={settings.export_mode !== 'slices'}
+              title={settings.export_mode === 'slices' ? '0 表示不限制' : '仅切片导出可用'}
+              onChange={(event) => update('max_slice_kb', Math.max(0, Math.round(Number(event.target.value) || 0)))}
+            /><span>KB</span>
+          </div>
+        </div>
+        <p className="field-hint">0 = 不限制。超出上限时自动压缩：PNG 提高压缩级别，JPEG 逐步降低质量；仍压不到上限的切片会在结果中报错。</p>
 
         <div className="section-divider" />
         <label className="field-label">Photoshop 高保真回退</label>
@@ -746,7 +761,6 @@ function TaskFooter({
       </div>
       <div className="footer-actions">
         <button className="button button-secondary" disabled={!result?.output_directory || busy} onClick={() => bridge.openOutput(result?.output_directory)}><FolderOpen size={17} />打开输出</button>
-        <button className="button button-secondary" disabled={!result?.validation_text_path || busy} onClick={() => bridge.openReport(result?.validation_text_path ?? undefined)}><FileText size={17} />查看报告</button>
         {busy ? (
           <button className="button button-danger" disabled={mode === 'cancelling'} onClick={onCancel}><X size={17} />{mode === 'cancelling' ? '取消中' : '取消'}</button>
         ) : (
@@ -764,9 +778,16 @@ function AboutDialog({ version, onClose }: { version: string; onClose: () => voi
     }}>
       <section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
         <button className="dialog-close" aria-label="关闭关于窗口" onClick={onClose}><X size={17} /></button>
-        <img className="about-logo" src={logoWhite} alt="WENL / 长卷" />
+        <img className="about-logo" src={logoWhite} alt="切片工坊" />
         <h2 id="about-title">PSD / PSB 高保真切片导出</h2>
         <p className="about-meta"><ShieldCheck size={14} />v{version} · 本地处理</p>
+        <p className="about-note">
+          非官方衍生版，源自{' '}
+          <a href="https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter" target="_blank" rel="noreferrer">
+            WENL 长卷
+          </a>
+          ，遵循 PolyForm Noncommercial 1.0.0。
+        </p>
       </section>
     </div>
   )

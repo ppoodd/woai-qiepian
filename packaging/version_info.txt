@@ -1,7 +1,7 @@
 VSVersionInfo(
   ffi=FixedFileInfo(
-    filevers=(0, 3, 3, 0),
-    prodvers=(0, 3, 3, 0),
+    filevers=(0, 4, 0, 0),
+    prodvers=(0, 4, 0, 0),
     mask=0x3F,
     flags=0x0,
     OS=0x40004,
@@ -14,22 +14,22 @@ VSVersionInfo(
       StringTable(
         u'040904B0',
         [
-          StringStruct(u'CompanyName', u'WENL'),
+          StringStruct(u'CompanyName', u'PS Slice Forge'),
           StringStruct(
             u'FileDescription',
-            u'WENL Changjuan PSD and PSB High-Fidelity Slice Exporter'
+            u'PS Slice Forge - PSD and PSB High-Fidelity Slice Exporter'
           ),
-          StringStruct(u'FileVersion', u'0.3.3'),
-          StringStruct(u'InternalName', u'WENL-Changjuan'),
+          StringStruct(u'FileVersion', u'0.4.0'),
+          StringStruct(u'InternalName', u'PS-Slice-Forge'),
           StringStruct(
             u'OriginalFilename',
-            u'WENL-Changjuan.exe'
+            u'PS-Slice-Forge.exe'
           ),
           StringStruct(
             u'ProductName',
-            u'WENL Changjuan | PSD/PSB High-Fidelity Slice Exporter'
+            u'PS Slice Forge | PSD/PSB High-Fidelity Slice Exporter'
           ),
-          StringStruct(u'ProductVersion', u'0.3.3')
+          StringStruct(u'ProductVersion', u'0.4.0')
         ]
       )
     ]),

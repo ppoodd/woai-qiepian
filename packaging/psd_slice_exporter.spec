@@ -15,13 +15,10 @@ hiddenimports = [
     "win32com.client.gencache",
 ]
 
-for package_name in ("customtkinter", "tkinterdnd2"):
-    package_datas, package_binaries, package_hiddenimports = collect_all(
-        package_name
-    )
-    datas += package_datas
-    binaries += package_binaries
-    hiddenimports += package_hiddenimports
+# 旧版 CustomTkinter 界面（--legacy-ui）依赖 tkinter，而 tkinterdnd2 的打包钩子
+# 需要可用的 tkinter 才能解析 Tcl 版本。当前默认界面是 WebView2，因此不再收集
+# customtkinter / tkinterdnd2，并显式排除 tkinter，保证在无 tkinter 的构建环境可打包。
+EXCLUDED_MODULES = ["pytest", "tkinter", "customtkinter", "tkinterdnd2"]
 
 webview_datas, webview_binaries, webview_hiddenimports = collect_all(
     "webview"
@@ -45,7 +42,7 @@ analysis = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["pytest"],
+    excludes=EXCLUDED_MODULES,
     noarchive=False,
     optimize=1,
 )
@@ -56,14 +53,14 @@ executable = EXE(
     analysis.scripts,
     [],
     exclude_binaries=True,
-    name="WENL-Changjuan",
+    name="PS-Slice-Forge",
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     upx=False,
     console=False,
     version=str(project_root / "packaging" / "version_info.txt"),
-    icon=str(project_root / "packaging" / "assets" / "WENL-Changjuan.ico"),
+    icon=str(project_root / "packaging" / "assets" / "ps-slice-forge.ico"),
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
@@ -78,5 +75,5 @@ application = COLLECT(
     strip=False,
     upx=False,
     upx_exclude=[],
-    name="WENL-Changjuan",
+    name="PS-Slice-Forge",
 )

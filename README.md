@@ -1,21 +1,35 @@
 <p align="center">
-  <img src="packaging/assets/WENL-Changjuan.svg" width="128" alt="WENL 长卷">
+  <img src="packaging/assets/ps-slice-forge.svg" width="96" alt="切片工坊">
 </p>
 
-<h1 align="center"> 长卷｜PSD / PSB 高保真切片导出工具</h1>
+<h1 align="center">切片工坊｜PSD / PSB 高保真切片导出工具</h1>
 
 <p align="center">
   面向 Windows 的 Photoshop 超长画布切片工具。保持原始宽度与画质，绕过旧导出流程的 8192 像素长边缩小限制。
 </p>
 
-## 下载
+> **本项目是 WENL 长卷的非官方衍生版本（非官方 Fork）**
+>
+> 原项目：[WenLiux/wenl-changjuan-psd-slice-exporter](https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter)，
+> 作者 **WenLiux**（Copyright © 2026 WenLiux）。本仓库由 [@ppoodd](https://github.com/ppoodd) 维护，
+> 与原作者无隶属关系，也不代表其背书。
+>
+> 按原项目的品牌条款要求，本衍生版使用独立名称「切片工坊 / PS Slice Forge」，并已替换原 WENL 标志与图标。
+> 源代码沿用原项目许可证 [PolyForm Noncommercial License 1.0.0](LICENSE)，
+> 根目录 [NOTICE](NOTICE) 原样保留。**商业使用需向原作者取得书面授权。**
+>
+> 想要官方版本、官方构建或最新上游功能，请访问原项目。
 
-推荐直接下载已经构建好的 Windows 便携版：
+## 本衍生版改了什么
 
-- [下载 WENL 长卷 v0.3.3](https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter/releases/tag/v0.3.3)
-- 文件：`WENL-Changjuan-Windows-x64-v0.3.3.zip`
+在原项目 v0.3.3 基础上，本仓库的变化集中在导出行为上：
 
-解压后运行 `WENL-Changjuan.exe`。请不要单独移动 EXE，程序必须与 `_internal` 文件夹保持原有相对位置。
+- **不再生成验证报告文件**：原导出会写入 `导出验证报告.json/.txt`，本版关闭该输出，校验仍在内存中执行。
+- **新增「序号」命名规则**：文件名只保留两位补零序号（`01.png`、`02.jpg`），另外三种规则保持原样。
+- **完整长图也遵循命名规则**：原版完整长图固定为 `源文件名_full_宽x高`，本版与其他命名规则一致。
+- **输出目录名去掉自动后缀**：不再拼接 `_full_original`、`_slices_1440px` 等后缀，目录名即源文件名；重名自动递增 `_02`、`_03`。
+- **新增「单张大小上限（KB）」**：切片模式下超限自动压缩 —— PNG 逐级提高压缩级别，JPEG 在 10～设定质量间二分查找最高达标质量；仍压不到上限的切片会单独报错，其余切片正常导出。
+- **打包不再依赖 tkinter**：移除对旧版 Tk 界面的打包依赖，产物只含 WebView2 界面。
 
 ## 主要功能
 
@@ -25,22 +39,22 @@
 - 支持不切片的完整长图导出：整张画布输出为一个 PNG 或 JPEG 文件。
 - 支持单独选择需要导出的切片。
 - 支持 PNG、JPEG、透明背景、JPEG 质量及颜色策略。
+- 支持四种文件命名规则（序号 / 序号 + 尺寸 / 切片名 + 尺寸 / 序号 + 切片名 + 尺寸）。
+- 支持「单张大小上限（KB）」自动压缩。
 - 自动生成不冲突的输出目录，可选 ZIP 压缩。
-- 提供导出前检查、进度、取消和导出后验证报告。
+- 提供导出前检查、进度、取消和导出后结果校验。
 - 支持可选的 Photoshop 高保真回退模式。
 - 支持文件选择和 PSD / PSB 原生拖拽读取。
-- 可在同一文件上重复导出，无需再次解析。
-- 完整长图模式不依赖切片勾选状态，避免按钮可用但点击无响应。
 
 ## 使用方法
 
-1. 打开 `WENL-Changjuan.exe`。
+1. 自行构建后打开 `PS-Slice-Forge.exe`，或从源码运行 `python -m app.main`。
 2. 将 PSD / PSB 文件拖入窗口，或点击“选择文件”。
 3. 在“导出内容”中选择“切片导出”或“完整长图”。
 4. 选择“原始宽度”或填写指定宽度。
 5. 切片模式下选择需要导出的切片；完整长图模式会输出整张画布。
-6. 选择格式和输出目录，点击“开始导出”。
-7. 完成后可直接打开输出目录或查看验证报告。
+6. 选择格式、命名规则、单张大小上限（0 = 不限制）和输出目录，点击“开始导出”。
+7. 完成后可直接打开输出目录查看结果。
 
 ## 文件与安全
 
@@ -49,7 +63,6 @@
 - 默认优先读取文件内嵌的合成图，不会自动启动 Photoshop。
 - Photoshop 回退只会处理经过验证的系统临时副本，不覆盖原文件。
 - 程序不会退出 Photoshop，也不会保存或关闭用户已经打开的文档。
-- 深色客户端始终使用明确着色的浅色品牌标识，不会出现黑色 Logo 与深色背景冲突。
 
 ## Photoshop 高保真回退
 
@@ -73,8 +86,6 @@ python scripts/export_slices.py input.psb --width 750
 python scripts/export_slices.py input.psd --width 1440 --no-upscale
 ```
 
-不填写 `--width` 时保留原始尺寸。
-
 PNG 与 JPEG：
 
 ```powershell
@@ -93,15 +104,8 @@ python scripts/export_full_image.py input.psd --width 2160 --format jpeg --jpeg-
 
 ## 从源码运行
 
-安装 Python 依赖：
-
 ```powershell
 python -m pip install -r requirements.txt
-```
-
-构建 React 界面并启动桌面客户端：
-
-```powershell
 cd frontend
 npm.cmd install
 npm.cmd run build
@@ -116,62 +120,50 @@ python -m app.main
 ```powershell
 python -m venv .venv-release
 .\.venv-release\Scripts\python.exe -m pip install -r requirements-build.txt
-powershell.exe -NoProfile -ExecutionPolicy Bypass `
-  -File .\scripts\build_windows.ps1
+python scripts/build_icon.py
+.\.venv-release\Scripts\python.exe -m PyInstaller --clean --noconfirm packaging\psd_slice_exporter.spec
 ```
 
 构建结果：
 
 ```text
-dist\WENL-Changjuan\WENL-Changjuan.exe
+dist\PS-Slice-Forge\PS-Slice-Forge.exe
 ```
+
+打包产物是便携版文件夹，必须整个目录一起分发，不能只拷 EXE。
 
 ## 设置目录
 
-WENL 长卷品牌版使用：
-
 ```text
-%APPDATA%\WENL\Changjuan\settings.json
+%APPDATA%\PSSliceForge\Exporter\settings.json
 ```
 
-首次启动时，如果新目录没有设置文件，程序会读取并复制旧版设置，旧文件不会被删除。
+与上游 `%APPDATA%\WENL\Changjuan\settings.json` 相互独立。由于品牌目录已更换，首次启动会使用默认设置，需要重新选择一次命名规则与输出目录。
 
 ## 当前版本
 
-当前稳定版本：`v0.3.3`
+当前版本：`v0.4.0`（基于上游 v0.3.3）
 
-本版本包含完整长图导出按钮逻辑修复，并延续 WENL 长卷品牌化 WebView2 客户端、React/TypeScript 界面、原生拖拽修复、宽度切换逻辑修复和 Windows 多尺寸程序图标。
+## 致谢
 
-当前自动测试结果：
+- 原作者 **WenLiux**，项目 [WENL 长卷](https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter)。
+- 上游依赖与第三方组件见 [第三方依赖声明](docs/legal/third-party-notices.md)。
 
-```text
-143 passed, 11 skipped
-```
+## 许可证与品牌
 
-详细发布内容请查看：[v0.3.3 发布说明](docs/v0.3.3-release.md)。
+本仓库源代码沿用原项目的 [PolyForm Noncommercial License 1.0.0](LICENSE)：允许非商业目的的使用、研究、修改和再分发；商业使用需事先取得书面授权，授权方为原作者 WenLiux。
 
-## 许可证与公开仓库
-
-本仓库公开前已完成本地路径、测试素材和个人信息审计。源代码现采用
-[PolyForm Noncommercial License 1.0.0](LICENSE)：允许非商业目的的使用、研究、修改和
-再分发，但商业使用需要事先取得书面授权。WENL / 长卷名称、Logo、图标和品牌视觉
-资产不包含在源代码许可证授权内，详见 [NOTICE](NOTICE) 与
-[品牌资产说明](docs/legal/trademarks.md)。
+- [LICENSE](LICENSE) 与 [NOTICE](NOTICE) 原样保留，未作修改（NOTICE 末尾追加了本衍生版的说明）。
+- 原项目的商标与品牌资产条款见 [品牌资产说明](docs/legal/trademarks.md)，本版已按该条款更换项目名称并替换品牌标志。
+- [商业使用说明](docs/legal/commercial-use.md) · [第三方依赖声明](docs/legal/third-party-notices.md)
 
 ## 项目文档
 
-- [文档导航](docs/README.md)
 - [GitHub 发布清单](docs/GITHUB-PUBLISH.md)
 - [贡献指南](CONTRIBUTING.md)
 - [安全问题报告](SECURITY.md)
-- [许可证](LICENSE) · [NOTICE](NOTICE)
-- [商业使用说明](docs/legal/commercial-use.md)
-- [第三方依赖声明](docs/legal/third-party-notices.md)
 - [完整长图导出说明](docs/full-canvas-export.md)
-- [最终验收报告](docs/stage-10-acceptance.md)
-- [Windows 构建报告](docs/stage-9-report.md)
-- [Web UI 重构报告](docs/ui-redesign-report.md)
-- [初始实现审计](docs/stage-0-audit.md)
+- [文档导航](docs/README.md)
 
 ## 旧版命令行导出器
 

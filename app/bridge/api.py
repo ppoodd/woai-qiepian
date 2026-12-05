@@ -45,6 +45,17 @@ from app.ui.task_runner import (
 EventSink = Callable[[dict[str, Any]], None]
 
 
+def _decode_max_slice_kb(value: Any) -> int:
+    if value is None or value == "":
+        return 0
+    try:
+        return max(0, int(value))
+    except (TypeError, ValueError) as error:
+        raise FormValidationError(
+            "单张大小上限必须是 0（不限制）或正整数 KB。"
+        ) from error
+
+
 class AppApi:
     """Small JSON-only API exposed to the pywebview JavaScript bridge."""
 
@@ -349,6 +360,9 @@ class AppApi:
             ),
             photoshop_fallback=str(
                 payload.get("photoshop_fallback", "disabled")
+            ),
+            max_slice_kb=_decode_max_slice_kb(
+                payload.get("max_slice_kb", 0)
             ),
         )
 

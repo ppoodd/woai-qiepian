@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from functools import lru_cache
 from io import BytesIO
+from pathlib import Path
 from typing import Literal
 
-from PIL import Image, ImageCms
+from PIL import Image, ImageCms, ImageFile
 
 from app.models.composite_result import CompositeResult
 from app.models.export_result import ColorPolicy, ExportOptions, OutputFormat
@@ -20,6 +22,15 @@ PNG_MODES = frozenset(
 
 class ImageEncodingError(RuntimeError):
     """Raised when requested output would require an unsafe conversion."""
+
+
+class ImageSizeLimitError(RuntimeError):
+    """Raised when an output file cannot be compressed under a size limit."""
+
+
+MIN_SIZE_LIMIT_JPEG_QUALITY = 10
+
+_ENCODE_LOCK = threading.Lock()
 
 
 @dataclass(frozen=True, slots=True)
@@ -261,3 +272,131 @@ def save_options_for_plan(plan: ImageEncodingPlan) -> dict[str, object]:
     if plan.output_icc_profile:
         options["icc_profile"] = plan.output_icc_profile
     return options
+
+
+def _encode_to_bytes(
+    image: Image.Image,
+    options: dict[str, object],
+) -> bytes:
+    buffer = BytesIO()
+    # ``optimize=True`` needs the whole encoded stream to fit in one encoder
+    # block. Pillow's default 64 KiB block is too small for large, high
+    # quality JPEGs, so it is raised for the duration of this call.
+    required_block = max(
+        ImageFile.MAXBLOCK,
+        image.width * image.height * 3,
+    )
+    with _ENCODE_LOCK:
+        previous_block = ImageFile.MAXBLOCK
+        ImageFile.MAXBLOCK = required_block
+        try:
+            image.save(buffer, **options)
+        finally:
+            ImageFile.MAXBLOCK = previous_block
+    return buffer.getvalue()
+
+
+def _size_limited_png_bytes(
+    image: Image.Image,
+    plan: ImageEncodingPlan,
+    *,
+    png_compress_level: int,
+    max_bytes: int,
+) -> bytes:
+    base = save_options_for_plan(plan)
+    levels = list(range(max(0, min(png_compress_level, 9)), 10))
+    smallest: bytes | None = None
+    for level in levels:
+        data = _encode_to_bytes(
+            image,
+            {**base, "compress_level": level, "optimize": True},
+        )
+        if len(data) <= max_bytes:
+            return data
+        if smallest is None or len(data) < len(smallest):
+            smallest = data
+    raise ImageSizeLimitError(
+        f"PNG cannot be compressed under {max_bytes / 1024:.0f} KB "
+        f"(smallest result is {len(smallest or b'') / 1024:.0f} KB). "
+        "Use JPEG, reduce the output width, or raise the size limit."
+    )
+
+
+def _size_limited_jpeg_bytes(
+    image: Image.Image,
+    plan: ImageEncodingPlan,
+    *,
+    max_bytes: int,
+) -> bytes:
+    base = save_options_for_plan(plan)
+    highest = plan.jpeg_quality
+    data = _encode_to_bytes(
+        image,
+        {**base, "quality": highest, "optimize": True},
+    )
+    if len(data) <= max_bytes:
+        return data
+    floor_quality = min(MIN_SIZE_LIMIT_JPEG_QUALITY, highest)
+    best = _encode_to_bytes(
+        image,
+        {**base, "quality": floor_quality, "optimize": True},
+    )
+    if len(best) > max_bytes:
+        raise ImageSizeLimitError(
+            f"JPEG cannot be compressed under {max_bytes / 1024:.0f} KB "
+            f"even at quality {floor_quality} "
+            f"(smallest result is {len(best) / 1024:.0f} KB). "
+            "Reduce the output width or raise the size limit."
+        )
+    low = floor_quality
+    high = highest
+    while low + 1 < high:
+        middle = (low + high) // 2
+        candidate = _encode_to_bytes(
+            image,
+            {**base, "quality": middle, "optimize": True},
+        )
+        if len(candidate) <= max_bytes:
+            low = middle
+            best = candidate
+        else:
+            high = middle
+    return best
+
+
+def save_image_with_size_limit(
+    image: Image.Image,
+    plan: ImageEncodingPlan,
+    *,
+    path: Path,
+    png_compress_level: int = 6,
+    max_bytes: int | None = None,
+) -> int:
+    """Write the image, compressing it until ``max_bytes`` is respected.
+
+    Returns the number of bytes written. ``max_bytes`` of ``None`` or ``0``
+    keeps the configured encoder settings untouched.
+    """
+
+    if max_bytes is None or max_bytes <= 0:
+        options = save_options_for_plan(plan)
+        if plan.output_format == "png":
+            options["compress_level"] = png_compress_level
+        image.save(path, **options)
+        return path.stat().st_size
+
+    if plan.output_format == "png":
+        data = _size_limited_png_bytes(
+            image,
+            plan,
+            png_compress_level=png_compress_level,
+            max_bytes=max_bytes,
+        )
+    else:
+        data = _size_limited_jpeg_bytes(
+            image,
+            plan,
+            max_bytes=max_bytes,
+        )
+    path.write_bytes(data)
+    return len(data)

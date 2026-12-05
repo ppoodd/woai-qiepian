@@ -7,6 +7,7 @@ from typing import Literal
 
 from app.config.brand import (
     BRAND_NAME,
+    BRAND_NAME_COMPACT,
     FULL_PRODUCT_NAME,
     FUNCTIONAL_SLOGAN,
     VERSION,
@@ -86,8 +87,9 @@ class ValidationReport:
         return "\n".join(lines) + "\n"
 
     def write(self, output_directory: Path) -> tuple[Path, Path]:
-        json_path = output_directory / "WENL长卷_导出验证报告.json"
-        text_path = output_directory / "WENL长卷_导出验证报告.txt"
+        prefix = BRAND_NAME_COMPACT
+        json_path = output_directory / f"{prefix}_导出验证报告.json"
+        text_path = output_directory / f"{prefix}_导出验证报告.txt"
         json_path.write_text(
             json.dumps(self.to_dict(), ensure_ascii=False, indent=2),
             encoding="utf-8",

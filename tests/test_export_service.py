@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import zipfile
 from pathlib import Path
 
@@ -130,10 +131,9 @@ def test_real_fixture_original_export_matches_baseline(
     assert result.archive_path is None
     assert result.source_unchanged
     assert result.validation_report.passed
-    assert result.validation_json_path is not None
-    assert result.validation_json_path.is_file()
-    assert result.validation_text_path is not None
-    assert result.validation_text_path.is_file()
+    assert result.validation_json_path is None
+    assert result.validation_text_path is None
+    assert not list(result.output_directory.glob("切片工坊_导出验证报告.*"))
     assert source.stat().st_size == source_stat.st_size
     assert source.stat().st_mtime_ns == source_stat.st_mtime_ns
     assert [item.output_path.name for item in result.exported_slices] == [
@@ -168,16 +168,14 @@ def test_output_directories_are_collision_safe_and_zip_is_opt_in(
         ExportOptions(output_parent=tmp_path, create_zip=True),
     )
 
-    assert first.output_directory.name == "sample_slices_original"
+    assert first.output_directory.name == "sample"
     assert first.archive_path is None
-    assert second.output_directory.name == "sample_slices_original_02"
+    assert second.output_directory.name == "sample_02"
     assert second.archive_path is not None
     assert second.archive_path.is_file()
     with zipfile.ZipFile(second.archive_path) as archive:
         assert archive.testzip() is None
         assert sorted(archive.namelist()) == [
-            "WENL长卷_导出验证报告.json",
-            "WENL长卷_导出验证报告.txt",
             "slice_01_10x10.png",
             "slice_02_10x10.png",
         ]
@@ -378,7 +376,7 @@ def test_prepared_target_width_export_reports_scale_and_strategy(
     assert result.target_width == 5
     assert result.scale == 0.5
     assert result.resize_strategy == "full_canvas"
-    assert result.output_directory.name == "target_slices_5px"
+    assert result.output_directory.name == "target"
     assert [(item.width, item.height) for item in result.exported_slices] == [
         (5, 5),
         (5, 5),
@@ -405,7 +403,7 @@ def test_full_canvas_export_writes_one_complete_image(
     assert result.success, result.failures
     assert result.export_mode == "full_canvas"
     assert result.exported_slices == ()
-    assert result.output_directory.name == "long_full_original"
+    assert result.output_directory.name == "long"
     assert result.output_path is not None
     assert result.output_path.name == "long_full_10x20.png"
     with Image.open(result.output_path) as output:
@@ -444,8 +442,47 @@ def test_full_canvas_export_ignores_slice_selection_and_scales_canvas(
 
 
 @pytest.mark.parametrize(
+    ("naming_rule", "expected_name"),
+    [
+        ("sequence_only", "01.png"),
+        ("sequence_dimensions", "01_10x20.png"),
+        ("slice_name", "long_10x20.png"),
+        ("slice_name_with_index", "01_long_10x20.png"),
+        ("legacy_sequence_dimensions", "long_full_10x20.png"),
+    ],
+)
+def test_full_canvas_naming_rules(
+    tmp_path: Path,
+    naming_rule: str,
+    expected_name: str,
+) -> None:
+    source = tmp_path / "long.psd"
+    slices, composite = prepared_document(source)
+
+    result = export_prepared_slices(
+        source,
+        slices,
+        composite,
+        ExportOptions(
+            output_parent=tmp_path,
+            export_mode="full_canvas",
+            naming_rule=naming_rule,
+        ),
+    )
+
+    assert result.success, result.failures
+    assert result.output_path is not None
+    assert result.output_path.name == expected_name
+    composite.image.close()
+
+
+@pytest.mark.parametrize(
     ("naming_rule", "expected_names"),
     [
+        (
+            "sequence_only",
+            ["01.png", "02.png"],
+        ),
         (
             "sequence_dimensions",
             ["01_10x10.png", "02_10x10.png"],
@@ -713,3 +750,129 @@ def test_if_needed_fallback_skips_reliable_embedded_composite(
 
     assert result.success
     assert result.composite_source == "embedded_merged"
+
+
+def _noisy_prepared_document(
+    source_path: Path,
+    *,
+    width: int = 600,
+    height: int = 400,
+) -> tuple[SliceParseResult, CompositeResult]:
+    source_path.write_bytes(b"fixture")
+    random.seed(11)
+    image = Image.new("RGB", (width, height))
+    image.putdata(
+        [
+            (
+                random.randrange(256),
+                random.randrange(256),
+                random.randrange(256),
+            )
+            for _ in range(width * height)
+        ]
+    )
+    slices = (
+        SliceInfo(
+            index=0,
+            slice_id=1,
+            name="top",
+            left=0,
+            top=0,
+            right=width,
+            bottom=height,
+            is_automatic=False,
+            source_version="V8",
+            origin="userGenerated",
+        ),
+    )
+    slice_result = SliceParseResult(
+        source_version="V8",
+        all_slices=slices,
+        exportable_slices=slices,
+        excluded_slices=(),
+        issues=(),
+    )
+    composite = CompositeResult(
+        image=image,
+        source="embedded_merged",
+        width=width,
+        height=height,
+        color_mode="RGB",
+        depth=8,
+        pil_mode="RGB",
+        icc_profile=None,
+        has_alpha=False,
+        is_reliable=True,
+        warning=None,
+    )
+    return slice_result, composite
+
+
+def test_jpeg_size_limit_compresses_under_the_cap(tmp_path: Path) -> None:
+    source = tmp_path / "limit.psd"
+    slices, composite = _noisy_prepared_document(source)
+
+    result = export_prepared_slices(
+        source,
+        slices,
+        composite,
+        ExportOptions(
+            output_parent=tmp_path,
+            output_format="jpeg",
+            jpeg_quality=95,
+            naming_rule="sequence_only",
+            max_slice_bytes=80 * 1024,
+        ),
+    )
+
+    assert result.status == "completed"
+    assert len(result.exported_slices) == 1
+    exported = result.exported_slices[0]
+    assert exported.file_size <= 80 * 1024
+    assert exported.width == 600
+    assert exported.height == 400
+    composite.image.close()
+
+
+def test_unreachable_size_limit_reports_a_failure(tmp_path: Path) -> None:
+    source = tmp_path / "impossible.psd"
+    slices, composite = _noisy_prepared_document(source)
+
+    result = export_prepared_slices(
+        source,
+        slices,
+        composite,
+        ExportOptions(
+            output_parent=tmp_path,
+            output_format="jpeg",
+            naming_rule="sequence_only",
+            max_slice_bytes=1024,
+        ),
+    )
+
+    assert result.status == "completed_with_errors"
+    assert not result.exported_slices
+    assert len(result.failures) == 1
+    assert "cannot be compressed under" in result.failures[0].message
+    composite.image.close()
+
+
+def test_size_limit_is_off_by_default(tmp_path: Path) -> None:
+    source = tmp_path / "unlimited.psd"
+    slices, composite = _noisy_prepared_document(source)
+
+    result = export_prepared_slices(
+        source,
+        slices,
+        composite,
+        ExportOptions(
+            output_parent=tmp_path,
+            output_format="jpeg",
+            jpeg_quality=95,
+            naming_rule="sequence_only",
+        ),
+    )
+
+    assert result.status == "completed"
+    assert result.exported_slices[0].file_size > 80 * 1024
+    composite.image.close()

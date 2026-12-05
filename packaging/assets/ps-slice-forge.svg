@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="1024"
+     height="1024"
+     viewBox="0 0 1024 1024"
+     role="img"
+     aria-labelledby="title">
+  <title id="title">切片工坊 应用图标</title>
+  <rect x="0" y="0" width="1024" height="1024" rx="220" fill="#0E1626"/>
+  <rect x="198" y="220" width="628" height="168" rx="30" fill="#F4F5F7"/>
+  <rect x="198" y="428" width="628" height="168" rx="30" fill="#5B7CFA"/>
+  <rect x="198" y="636" width="628" height="168" rx="30" fill="#F4F5F7"/>
+</svg>

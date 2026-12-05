@@ -69,7 +69,7 @@ _PHASE_TEXT = {
     "starting": "正在创建安全输出目录…",
     "exporting": "正在导出切片…",
     "written": "切片已写入并验证",
-    "validating": "正在生成验证报告…",
+    "validating": "正在校验导出结果…",
     "archiving": "正在创建 ZIP 压缩包…",
 }
 
@@ -90,6 +90,7 @@ _COLOR_TO_LABEL = {
 }
 _LABEL_TO_COLOR = {value: key for key, value in _COLOR_TO_LABEL.items()}
 _NAMING_TO_LABEL = {
+    "sequence_only": "序号",
     "sequence_dimensions": "序号 + 尺寸",
     "slice_name": "切片名 + 尺寸",
     "slice_name_with_index": "序号 + 切片名 + 尺寸",
@@ -197,7 +198,6 @@ class MainWindow(ctk.CTk):
             "upload": make_icon("upload", size=25),
             "sparkle": make_icon("sparkle", size=16),
             "folder": make_icon("folder", size=18),
-            "report": make_icon("report", size=17),
             "close": make_icon(
                 "close",
                 size=17,
@@ -941,18 +941,6 @@ class MainWindow(ctk.CTk):
             padx=(6, 4),
             pady=27,
         )
-        self.open_report_button = make_button(
-            footer,
-            text="查看报告",
-            command=self._open_last_report,
-            kind="secondary",
-            width=112,
-            height=44,
-            image=self._icons["report"],
-        )
-        self.open_report_button.grid(
-            row=0, column=2, rowspan=3, padx=4, pady=27
-        )
         self.cancel_button = make_button(
             footer,
             text="取消",
@@ -963,7 +951,7 @@ class MainWindow(ctk.CTk):
             image=self._icons["close"],
         )
         self.cancel_button.grid(
-            row=0, column=3, rowspan=3, padx=4, pady=27
+            row=0, column=2, rowspan=3, padx=4, pady=27
         )
         self.export_button = make_button(
             footer,
@@ -976,7 +964,7 @@ class MainWindow(ctk.CTk):
         )
         self.export_button.grid(
             row=0,
-            column=4,
+            column=3,
             rowspan=3,
             padx=(4, 18),
             pady=26,
@@ -1320,7 +1308,7 @@ class MainWindow(ctk.CTk):
         else:
             self.status_var.set("导出完成，但验证发现问题")
             self.progress_detail_var.set(
-                f"{len(result.failures)} 项失败；请查看验证报告"
+                f"{len(result.failures)} 项失败；请检查导出设置后重试"
             )
 
     def _handle_cancelled(
@@ -1672,15 +1660,6 @@ class MainWindow(ctk.CTk):
             self.open_output_button.configure(
                 state="normal" if has_output and not busy else "disabled"
             )
-        if hasattr(self, "open_report_button"):
-            has_report = (
-                self._last_result is not None
-                and self._last_result.validation_text_path is not None
-                and self._last_result.validation_text_path.exists()
-            )
-            self.open_report_button.configure(
-                state="normal" if has_report and not busy else "disabled"
-            )
         self._refresh_export_button()
 
     def _settings_from_form(self, *, strict: bool = False) -> AppSettings:
@@ -1756,17 +1735,6 @@ class MainWindow(ctk.CTk):
             open_in_file_manager(self._last_result.output_directory)
         except OSError as error:
             messagebox.showerror("无法打开目录", str(error), parent=self)
-
-    def _open_last_report(self) -> None:
-        if (
-            self._last_result is None
-            or self._last_result.validation_text_path is None
-        ):
-            return
-        try:
-            open_file(self._last_result.validation_text_path)
-        except OSError as error:
-            messagebox.showerror("无法打开报告", str(error), parent=self)
 
     def _on_close(self) -> None:
         if self._closing:

@@ -340,6 +340,7 @@ def _decode_settings(
         lambda value: _decode_choice(
             value,
             {
+                "sequence_only",
                 "sequence_dimensions",
                 "slice_name",
                 "slice_name_with_index",
@@ -359,6 +360,17 @@ def _decode_settings(
         ),
         warnings,
     )
+    max_slice_kb = _read_field(
+        values,
+        "max_slice_kb",
+        defaults.max_slice_kb,
+        lambda value: _decode_integer(
+            value,
+            "max_slice_kb",
+            minimum=0,
+        ),
+        warnings,
+    )
 
     return (
         AppSettings(
@@ -375,6 +387,7 @@ def _decode_settings(
             open_output_folder=open_output_folder,
             naming_rule=naming_rule,
             photoshop_fallback=photoshop_fallback,
+            max_slice_kb=max_slice_kb,
         ),
         tuple(warnings),
     )

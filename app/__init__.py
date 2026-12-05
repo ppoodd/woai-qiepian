@@ -1,4 +1,4 @@
-"""WENL / 长卷 high-fidelity PSD/PSB slice exporter."""
+"""PS Slice Forge: unofficial derivative slice exporter for PSD/PSB."""
 
 from app.config.brand import VERSION as __version__
 

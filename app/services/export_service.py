@@ -11,6 +11,7 @@ from app.core.image_encoder import (
     ImageEncodingError,
     build_image_encoding_plan,
     prepare_image_for_encoding,
+    save_image_with_size_limit,
     save_options_for_plan,
 )
 from app.core.photoshop_bridge import PhotoshopAutomation
@@ -142,6 +143,8 @@ def _output_filename(
     dimensions = f"{mapped_slice.width}x{mapped_slice.height}"
     if naming_rule == "legacy_sequence_dimensions":
         stem = f"slice_{position:02d}_{dimensions}"
+    elif naming_rule == "sequence_only":
+        stem = f"{position:02d}"
     elif naming_rule == "sequence_dimensions":
         stem = f"{position:02d}_{dimensions}"
     else:
@@ -169,12 +172,22 @@ def _full_canvas_filename(
     width: int,
     height: int,
     extension: str,
+    naming_rule: str = "legacy_sequence_dimensions",
 ) -> str:
     stem = safe_filename_component(
         source_path.stem,
         fallback="document",
     )
-    return f"{stem}_full_{width}x{height}{extension}"
+    dimensions = f"{width}x{height}"
+    if naming_rule == "sequence_only":
+        return f"01{extension}"
+    if naming_rule == "sequence_dimensions":
+        return f"01_{dimensions}{extension}"
+    if naming_rule == "slice_name":
+        return f"{stem}_{dimensions}{extension}"
+    if naming_rule == "slice_name_with_index":
+        return f"01_{stem}_{dimensions}{extension}"
+    return f"{stem}_full_{dimensions}{extension}"
 
 
 def export_prepared_full_canvas(
@@ -233,19 +246,18 @@ def export_prepared_full_canvas(
     source_path = Path(source_path)
     output_parent = options.output_parent or source_path.parent
     folder_label = options.folder_label
-    if folder_label is None:
-        folder_label = (
-            "full_original"
-            if scale_plan.is_original_size
-            else f"full_{scale_plan.output_width}px"
-        )
+    directory_name = (
+        source_path.stem
+        if folder_label is None
+        else f"{source_path.stem}_{folder_label}"
+    )
     source_signature_before = _source_signature(source_path)
     started = time.perf_counter()
     output_directory: Path
     try:
         output_directory = create_collision_safe_directory(
             output_parent,
-            f"{source_path.stem}_{folder_label}",
+            directory_name,
             reserve_zip_path=options.create_zip,
         )
     except Exception as error:
@@ -258,6 +270,7 @@ def export_prepared_full_canvas(
         width=scale_plan.output_width,
         height=scale_plan.output_height,
         extension=encoding_plan.extension,
+        naming_rule=options.naming_rule,
     )
     temporary_path = output_path.with_name(
         f".{output_path.name}.part"
@@ -537,12 +550,11 @@ def export_prepared_slices(
     source_path = Path(source_path)
     output_parent = options.output_parent or source_path.parent
     folder_label = options.folder_label
-    if folder_label is None:
-        folder_label = (
-            "slices_original"
-            if options.target_width is None
-            else f"slices_{scale_plan.output_width}px"
-        )
+    directory_name = (
+        source_path.stem
+        if folder_label is None
+        else f"{source_path.stem}_{folder_label}"
+    )
     source_signature_before = _source_signature(source_path)
     started = time.perf_counter()
     exported: list[ExportedSlice] = []
@@ -587,7 +599,7 @@ def export_prepared_slices(
     try:
         output_directory = create_collision_safe_directory(
             output_parent,
-            f"{source_path.stem}_{folder_label}",
+            directory_name,
             reserve_zip_path=options.create_zip,
         )
     except Exception as error:
@@ -649,12 +661,13 @@ def export_prepared_slices(
                     crop,
                     encoding_plan,
                 )
-                save_options = save_options_for_plan(encoding_plan)
-                if encoding_plan.output_format == "png":
-                    save_options["compress_level"] = (
-                        options.png_compress_level
-                    )
-                encoded_image.save(temporary_path, **save_options)
+                save_image_with_size_limit(
+                    encoded_image,
+                    encoding_plan,
+                    path=temporary_path,
+                    png_compress_level=options.png_compress_level,
+                    max_bytes=options.max_slice_bytes,
+                )
                 temporary_path.replace(output_path)
                 mode, file_size = _verify_image(
                     output_path,
