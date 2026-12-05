@@ -2,11 +2,12 @@
 
 ## 当前仓库
 
-- 仓库：[WenLiux/wenl-changjuan-psd-slice-exporter](https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter)
-- 状态：公开
+- 仓库：[ppoodd/woai-qiepian](https://github.com/ppoodd/woai-qiepian)
+- 上游：[WenLiux/wenl-changjuan-psd-slice-exporter](https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter)
+- 状态：公开（非官方衍生版本）
 - 默认分支：`main`
-- 当前稳定版本：`v0.3.3`
-- 项目简介：WENL 长卷｜Windows PSD / PSB 高保真切片导出工具
+- 当前稳定版本：`v0.4.0`（基于上游 v0.3.3）
+- 项目简介：我爱切片｜Windows PSD / PSB 高保真切片导出工具
 
 ## 公开内容边界
 
@@ -33,15 +34,11 @@ PSD / PSB、客户素材和截图中的 UI 文本。
 
 ## 当前 Release
 
-[v0.3.3 正式发布页](https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter/releases/tag/v0.3.3)
+本仓库目前尚未发布正式 Release。本地构建产物为 `dist/WoAiQiePian-0.4.0-win64.zip`
+（便携版文件夹，需整个目录分发）。
 
-发布附件：
-
-- `WENL-Changjuan-Windows-x64-v0.3.3.zip`
-- `WENL-Changjuan-Windows-x64-v0.3.3.sha256`
-
-发布正文统一维护在 [`docs/v0.3.3-release.md`](v0.3.3-release.md)。更新正文时，
-同时确认下载链接、ZIP 大小、SHA-256 和附件名称仍然一致。
+上游 v0.3.3 的发布页（仅作对照，不属于本仓库）：
+[WenLiux v0.3.3](https://github.com/WenLiux/wenl-changjuan-psd-slice-exporter/releases/tag/v0.3.3)
 
 ## 日常维护
 
