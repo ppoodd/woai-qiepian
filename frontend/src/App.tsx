@@ -461,7 +461,7 @@ function FileDropHeader({
       }}
     >
       <div className="brand-lockup">
-        <img className="brand-logo" src={logoWhite} alt="切片工坊" />
+        <img className="brand-logo" src={logoWhite} alt="我爱切片" />
         <span className="brand-divider" />
         <div className="brand-product">
           <strong>高保真切片导出</strong>
@@ -475,7 +475,7 @@ function FileDropHeader({
       </div>
       <div className="file-actions">
         <div className="file-action-buttons">
-          <button className="button button-about" aria-label="关于切片工坊" title="关于切片工坊" onClick={onAbout}>
+          <button className="button button-about" aria-label="关于我爱切片" title="关于我爱切片" onClick={onAbout}>
             <Info size={15} />关于
           </button>
           <button className="button button-primary" disabled={busy} onClick={onChoose}>
@@ -778,7 +778,7 @@ function AboutDialog({ version, onClose }: { version: string; onClose: () => voi
     }}>
       <section className="about-dialog" role="dialog" aria-modal="true" aria-labelledby="about-title">
         <button className="dialog-close" aria-label="关闭关于窗口" onClick={onClose}><X size={17} /></button>
-        <img className="about-logo" src={logoWhite} alt="切片工坊" />
+        <img className="about-logo" src={logoWhite} alt="我爱切片" />
         <h2 id="about-title">PSD / PSB 高保真切片导出</h2>
         <p className="about-meta"><ShieldCheck size={14} />v{version} · 本地处理</p>
         <p className="about-note">

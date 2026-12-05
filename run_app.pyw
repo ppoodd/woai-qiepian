@@ -1,4 +1,4 @@
-"""切片工坊 无控制台启动器。
+"""我爱切片 无控制台启动器。
 
 双击时由 pythonw.exe 执行本文件：
 - 保证 sys.stdout / sys.stderr 一定可用（pythonw 下它们是 None，任何写入都会让程序静默退出）
@@ -41,7 +41,7 @@ def main() -> int:
             ctypes.windll.user32.MessageBoxW(
                 0,
                 f"启动失败，详细信息已写入：\n{LOG_PATH}\n\n{detail[-800:]}",
-                "切片工坊 - 启动失败",
+                "我爱切片 - 启动失败",
                 0x10,
             )
         except Exception:

@@ -133,7 +133,7 @@ def test_real_fixture_original_export_matches_baseline(
     assert result.validation_report.passed
     assert result.validation_json_path is None
     assert result.validation_text_path is None
-    assert not list(result.output_directory.glob("切片工坊_导出验证报告.*"))
+    assert not list(result.output_directory.glob("我爱切片_导出验证报告.*"))
     assert source.stat().st_size == source_stat.st_size
     assert source.stat().st_mtime_ns == source_stat.st_mtime_ns
     assert [item.output_path.name for item in result.exported_slices] == [

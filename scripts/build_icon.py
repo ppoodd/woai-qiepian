@@ -9,9 +9,9 @@ from resvg_py import svg_to_bytes
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 ASSET_DIRECTORY = PROJECT_ROOT / "packaging" / "assets"
-SVG_PATH = ASSET_DIRECTORY / "ps-slice-forge.svg"
-PNG_PATH = ASSET_DIRECTORY / "ps-slice-forge-1024.png"
-ICO_PATH = ASSET_DIRECTORY / "ps-slice-forge.ico"
+SVG_PATH = ASSET_DIRECTORY / "woaiqiepian.svg"
+PNG_PATH = ASSET_DIRECTORY / "woaiqiepian-1024.png"
+ICO_PATH = ASSET_DIRECTORY / "woaiqiepian.ico"
 ICON_SIZES = (16, 20, 24, 32, 40, 48, 64, 128, 256)
 
 

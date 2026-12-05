@@ -14,20 +14,20 @@ VSVersionInfo(
       StringTable(
         u'040904B0',
         [
-          StringStruct(u'CompanyName', u'PS Slice Forge'),
+          StringStruct(u'CompanyName', u'WoAiQiePian'),
           StringStruct(
             u'FileDescription',
-            u'PS Slice Forge - PSD and PSB High-Fidelity Slice Exporter'
+            u'WoAiQiePian - PSD and PSB High-Fidelity Slice Exporter'
           ),
           StringStruct(u'FileVersion', u'0.4.0'),
-          StringStruct(u'InternalName', u'PS-Slice-Forge'),
+          StringStruct(u'InternalName', u'WoAiQiePian'),
           StringStruct(
             u'OriginalFilename',
-            u'PS-Slice-Forge.exe'
+            u'WoAiQiePian.exe'
           ),
           StringStruct(
             u'ProductName',
-            u'PS Slice Forge | PSD/PSB High-Fidelity Slice Exporter'
+            u'WoAiQiePian | PSD/PSB High-Fidelity Slice Exporter'
           ),
           StringStruct(u'ProductVersion', u'0.4.0')
         ]

@@ -102,13 +102,13 @@ def test_validation_report_writes_json_and_text(tmp_path: Path) -> None:
     json_path, text_path = report.write(tmp_path)
 
     payload = json.loads(json_path.read_text(encoding="utf-8"))
-    assert json_path.name == "切片工坊_导出验证报告.json"
-    assert text_path.name == "切片工坊_导出验证报告.txt"
-    assert payload["brand"] == "PS Slice Forge"
+    assert json_path.name == "我爱切片_导出验证报告.json"
+    assert text_path.name == "我爱切片_导出验证报告.txt"
+    assert payload["brand"] == "WoAiQiePian"
     assert payload["passed"] is True
     assert payload["warning_count"] == 1
     report_text = text_path.read_text(encoding="utf-8")
-    assert "PS Slice Forge" in report_text
+    assert "WoAiQiePian" in report_text
     assert "Example warning." in report_text
 
 

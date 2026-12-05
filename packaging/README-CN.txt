@@ -1,4 +1,4 @@
-切片工坊｜PSD / PSB 高保真切片导出工具 0.4.0
+我爱切片｜PSD / PSB 高保真切片导出工具 0.4.0
 ================================================
 
 本项目是 WENL 长卷（作者 WenLiux）的非官方衍生版本，与原作者无隶属关系。
@@ -8,7 +8,7 @@
 启动
 ----
 
-双击 PS-Slice-Forge.exe。
+双击 WoAiQiePian.exe。
 
 0.4.0 使用 WebView2 渲染网页式桌面界面，并支持切片导出和完整长图导出。
 Windows 10 / 11 通常已
@@ -55,7 +55,7 @@ Photoshop”才会使用回退。
 
 普通设置保存在：
 
-%APPDATA%\PSSliceForge\Exporter\settings.json
+%APPDATA%\WoAiQiePian\Exporter\settings.json
 
 本版使用独立的设置目录，不会读取上游 WENL 长卷的设置；首次启动为默认值。
 

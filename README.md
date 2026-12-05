@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="packaging/assets/ps-slice-forge.svg" width="96" alt="切片工坊">
+  <img src="packaging/assets/woaiqiepian.svg" width="96" alt="我爱切片">
 </p>
 
-<h1 align="center">切片工坊｜PSD / PSB 高保真切片导出工具</h1>
+<h1 align="center">我爱切片｜PSD / PSB 高保真切片导出工具</h1>
 
 <p align="center">
   面向 Windows 的 Photoshop 超长画布切片工具。保持原始宽度与画质，绕过旧导出流程的 8192 像素长边缩小限制。
@@ -14,7 +14,7 @@
 > 作者 **WenLiux**（Copyright © 2026 WenLiux）。本仓库由 [@ppoodd](https://github.com/ppoodd) 维护，
 > 与原作者无隶属关系，也不代表其背书。
 >
-> 按原项目的品牌条款要求，本衍生版使用独立名称「切片工坊 / PS Slice Forge」，并已替换原 WENL 标志与图标。
+> 按原项目的品牌条款要求，本衍生版使用独立名称「我爱切片」（可执行文件 `WoAiQiePian.exe`），并已替换原 WENL 标志与图标。
 > 源代码沿用原项目许可证 [PolyForm Noncommercial License 1.0.0](LICENSE)，
 > 根目录 [NOTICE](NOTICE) 原样保留。**商业使用需向原作者取得书面授权。**
 >
@@ -48,7 +48,7 @@
 
 ## 使用方法
 
-1. 自行构建后打开 `PS-Slice-Forge.exe`，或从源码运行 `python -m app.main`。
+1. 自行构建后打开 `WoAiQiePian.exe`，或从源码运行 `python -m app.main`。
 2. 将 PSD / PSB 文件拖入窗口，或点击“选择文件”。
 3. 在“导出内容”中选择“切片导出”或“完整长图”。
 4. 选择“原始宽度”或填写指定宽度。
@@ -127,7 +127,7 @@ python scripts/build_icon.py
 构建结果：
 
 ```text
-dist\PS-Slice-Forge\PS-Slice-Forge.exe
+dist\WoAiQiePian\WoAiQiePian.exe
 ```
 
 打包产物是便携版文件夹，必须整个目录一起分发，不能只拷 EXE。
@@ -135,7 +135,7 @@ dist\PS-Slice-Forge\PS-Slice-Forge.exe
 ## 设置目录
 
 ```text
-%APPDATA%\PSSliceForge\Exporter\settings.json
+%APPDATA%\WoAiQiePian\Exporter\settings.json
 ```
 
 与上游 `%APPDATA%\WENL\Changjuan\settings.json` 相互独立。由于品牌目录已更换，首次启动会使用默认设置，需要重新选择一次命名规则与输出目录。

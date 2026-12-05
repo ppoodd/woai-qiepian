@@ -1,4 +1,4 @@
-"""PS Slice Forge: unofficial derivative slice exporter for PSD/PSB."""
+"""WoAiQiePian: unofficial derivative slice exporter for PSD/PSB."""
 
 from app.config.brand import VERSION as __version__
 
