@@ -20,6 +20,17 @@
 >
 > 想要官方版本、官方构建或最新上游功能，请访问原项目。
 
+## 下载
+
+Windows 便携版（免安装，解压即用）发布在 GitHub Releases 页面：
+
+- 最新发布页：<https://github.com/ppoodd/woai-qiepian/releases/latest>
+- v0.4.0 直链：<https://github.com/ppoodd/woai-qiepian/releases/download/v0.4.0/WoAiQiePian-0.4.0-win64.zip>
+
+解压后双击 `WoAiQiePian.exe`。运行依赖系统 WebView2 Runtime（Windows 10/11 一般已自带）。每个 Release 的说明里都附有对应压缩包的 SHA256，下载后可比对完整性。
+
+需要自己构建请见 [构建 Windows 版本](#构建-windows-版本)。
+
 ## 本衍生版改了什么
 
 在原项目 v0.3.3 基础上，本仓库的变化集中在导出行为上：
@@ -142,7 +153,7 @@ dist\WoAiQiePian\WoAiQiePian.exe
 
 ## 当前版本
 
-当前版本：`v0.4.0`（基于上游 v0.3.3）
+当前版本：`v0.4.0`（基于上游 v0.3.3），已发布至 [Releases](https://github.com/ppoodd/woai-qiepian/releases/tag/v0.4.0)。
 
 ## 致谢
 
